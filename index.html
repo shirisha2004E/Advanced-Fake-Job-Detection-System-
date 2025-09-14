@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+  <html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Fake Job Detection System</title>
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --danger-color: #e74c3c;
+            --warning-color: #f39c12;
+            --success-color: #2ecc71;
+            --dark-color: #2c3e50;
+            --light-color: #ecf0f1;
+            --gray-color: #95a5a6;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f7fa;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            margin-top: 30px;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            color: var(--dark-color);
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: 700;
+            font-size: 2.2rem;
+        }
+        
+        .form-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+        
+        .input-field {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        .input-field:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+        
+        textarea.input-field {
+            height: 180px;
+            resize: vertical;
+        }
+        
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 14px 25px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .btn:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .btn:disabled {
+            background-color: var(--gray-color);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .btn i {
+            margin-right: 8px;
+        }
+        
+        #results {
+            margin-top: 40px;
+            padding: 25px;
+            border-radius: 8px;
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .risk-high {
+            background-color: rgba(231, 76, 60, 0.1);
+            border-left: 5px solid var(--danger-color);
+        }
+        
+        .risk-medium {
+            background-color: rgba(243, 156, 18, 0.1);
+            border-left: 5px solid var(--warning-color);
+        }
+        
+        .risk-low {
+            background-color: rgba(46, 204, 113, 0.1);
+            border-left: 5px solid var(--success-color);
+        }
+        
+        .result-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .result-icon {
+            font-size: 2.5rem;
+            margin-right: 15px;
+        }
+        
+        .result-title {
+            font-size: 1.8rem;
+            margin: 0;
+        }
+        
+        .confidence-meter {
+            width: 100%;
+            height: 20px;
+            background-color: #ecf0f1;
+            border-radius: 10px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+        
+        .confidence-bar {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+        
+        .confidence-high {
+            background-color: var(--danger-color);
+        }
+        
+        .confidence-medium {
+            background-color: var(--warning-color);
+        }
+        
+        .confidence-low {
+            background-color: var(--success-color);
+        }
+        
+        .feature-list {
+            margin-top: 25px;
+        }
+        
+        .feature-category {
+            margin-bottom: 25px;
+        }
+        
+        .category-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--dark-color);
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .feature {
+            margin-bottom: 12px;
+            padding: 12px;
+            border-radius: 6px;
+            background-color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+        }
+        
+        .feature-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+        
+        .icon-danger {
+            background-color: rgba(231, 76, 60, 0.2);
+            color: var(--danger-color);
+        }
+        
+        .icon-warning {
+            background-color: rgba(243, 156, 18, 0.2);
+            color: var(--warning-color);
+        }
+        
+        .icon-success {
+            background-color: rgba(46, 204, 113, 0.2);
+            color: var(--success-color);
+        }
+        
+        .feature-content {
+            flex-grow: 1;
+        }
+        
+        .feature-name {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .feature-desc {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        
+        .risk-tag {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+        
+        .risk-high-tag {
+            background-color: rgba(231, 76, 60, 0.1);
+            color: var(--danger-color);
+        }
+        
+        .risk-medium-tag {
+            background-color: rgba(243, 156, 18, 0.1);
+            color: var(--warning-color);
+        }
+        
+        .risk-low-tag {
+            background-color: rgba(46, 204, 113, 0.1);
+            color: var(--success-color);
+        }
+        
+        .advice-section {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .advice-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--dark-color);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .advice-title i {
+            margin-right: 10px;
+        }
+        
+        .advice-list {
+            padding-left: 20px;
+        }
+        
+        .advice-list li {
+            margin-bottom: 8px;
+        }
+        
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(255, 255, 255, 0.8);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            display: none;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(52, 152, 219, 0.2);
+            border-radius: 50%;
+            border-top-color: var(--primary-color);
+            animation: spin 1s ease-in-out infinite;
+            margin-bottom: 20px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .loading-text {
+            font-size: 1.2rem;
+            color: var(--dark-color);
+            font-weight: 600;
+        }
+        
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            width: 80%;
+            max-width: 500px;
+            margin: 20px auto;
+            position: relative;
+        }
+        
+        .progress-steps::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background-color: #ddd;
+            z-index: 1;
+        }
+        
+        .progress-bar {
+            position: absolute;
+            top: 15px;
+            left: 0;
+            height: 2px;
+            background-color: var(--primary-color);
+            z-index: 2;
+            transition: width 0.3s ease;
+        }
+        
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 3;
+        }
+        
+        .step-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background-color: #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .step.active .step-icon {
+            background-color: var(--primary-color);
+        }
+        
+        .step.completed .step-icon {
+            background-color: var(--success-color);
+        }
+        
+        .step-text {
+            font-size: 0.8rem;
+            color: var(--gray-color);
+            text-align: center;
+        }
+        
+        .step.active .step-text {
+            color: var(--dark-color);
+            font-weight: 600;
+        }
+        
+        .step.completed .step-text {
+            color: var(--success-color);
+        }
+        
+        .ml-model-info {
+            margin-top: 30px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+        
+        .toggle-details {
+            color: var(--primary-color);
+            cursor: pointer;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+        }
+        
+        .toggle-details i {
+            margin-left: 5px;
+            transition: transform 0.3s;
+        }
+        
+        .toggle-details.collapsed i {
+            transform: rotate(0deg);
+        }
+        
+        .toggle-details.expanded i {
+            transform: rotate(180deg);
+        }
+        
+        .details-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+        
+        .details-content.show {
+            max-height: 500px;
+            margin-top: 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+                margin-top: 15px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .form-section {
+                padding: 15px;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <h1><i class="fas fa-search-dollar"></i> Advanced Fake Job Detection</h1>
+        
+        <div class="form-section">
+            <div class="form-group">
+                <label for="job-title"><i class="fas fa-briefcase"></i> Job Title</label>
+                <input type="text" id="job-title" class="input-field" placeholder="e.g. 'Senior Software Engineer'">
+            </div>
+            
+            <div class="form-group">
+                <label for="company"><i class="fas fa-building"></i> Company Name</label>
+                <input type="text" id="company" class="input-field" placeholder="e.g. 'Tech Solutions Inc.'">
+            </div>
+            
+            <div class="form-group">
+                <label for="description"><i class="fas fa-file-alt"></i> Job Description</label>
+                <textarea id="description" class="input-field" placeholder="Paste the complete job description here..."></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="salary"><i class="fas fa-money-bill-wave"></i> Salary Offered</label>
+                <input type="text" id="salary" class="input-field" placeholder="e.g. '$80,000 - $100,000 per year'">
+            </div>
+            
+            <div class="form-group">
+                <label for="location"><i class="fas fa-map-marker-alt"></i> Job Location</label>
+                <input type="text" id="location" class="input-field" placeholder="e.g. 'Remote' or 'New York, NY'">
+            </div>
+            
+            <div class="form-group">
+                <label for="contact"><i class="fas fa-envelope"></i> Contact Information</label>
+                <input type="text" id="contact" class="input-field" placeholder="Email or phone number provided">
+            </div>
+            
+            <button id="analyze-btn" class="btn" onclick="analyzeJob()">
+                <i class="fas fa-search"></i> Analyze Job Posting
+            </button>
+        </div>
+        
+        <div id="results"></div>
+    </div>
+    
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="spinner"></div>
+        <div class="loading-text" id="loading-text">Initializing Analysis</div>
+        
+        <div class="progress-steps">
+            <div class="progress-bar" id="progress-bar"></div>
+            
+            <div class="step active" id="step1">
+                <div class="step-icon">1</div>
+                <div class="step-text">Text Processing</div>
+            </div>
+            
+            <div class="step" id="step2">
+                <div class="step-icon">2</div>
+                <div class="step-text">Feature Extraction</div>
+            </div>
+            
+            <div class="step" id="step3">
+                <div class="step-icon">3</div>
+                <div class="step-text">ML Analysis</div>
+            </div>
+            
+            <div class="step" id="step4">
+                <div class="step-icon">4</div>
+                <div class="step-text">Risk Assessment</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Enhanced JavaScript with more sophisticated analysis
+        let analysisInProgress = false;
+        
+        function analyzeJob() {
+            if (analysisInProgress) return;
+            analysisInProgress = true;
+            
+            // Get form values
+            const jobData = {
+                job_title: document.getElementById('job-title').value,
+                company: document.getElementById('company').value,
+                description: document.getElementById('description').value,
+                salary: document.getElementById('salary').value,
+                location: document.getElementById('location').value,
+                contact: document.getElementById('contact').value
+            };
+            
+            // Validate input
+            if (!jobData.description) {
+                alert('Please enter a job description to analyze');
+                analysisInProgress = false;
+                return;
+            }
+            
+            // Show loading overlay
+            showLoadingOverlay();
+            
+            // Simulate progress updates (in a real app, these would come from the backend)
+            simulateProgress();
+            
+            // Call Flask backend API
+            fetch('/analyze', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(jobData)
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                return response.json();
+            })
+            .then(data => {
+                hideLoadingOverlay();
+                displayResults(data);
+                analysisInProgress = false;
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                hideLoadingOverlay();
+                alert('An error occurred during analysis. Please try again.');
+                analysisInProgress = false;
+            });
+        }
+        
+        function showLoadingOverlay() {
+            const overlay = document.getElementById('loading-overlay');
+            overlay.style.display = 'flex';
+            
+            // Reset progress steps
+            document.querySelectorAll('.step').forEach((step, index) => {
+                step.classList.remove('active', 'completed');
+                if (index === 0) step.classList.add('active');
+            });
+            document.getElementById('progress-bar').style.width = '0%';
+        }
+        
+        function hideLoadingOverlay() {
+            document.getElementById('loading-overlay').style.display = 'none';
+        }
+        
+        function simulateProgress() {
+            const steps = ['Text Processing', 'Feature Extraction', 'ML Analysis', 'Risk Assessment'];
+            const progressBar = document.getElementById('progress-bar');
+            const loadingText = document.getElementById('loading-text');
+            
+            let currentStep = 0;
+            const totalSteps = steps.length;
+            
+            const interval = setInterval(() => {
+                if (currentStep >= totalSteps) {
+                    clearInterval(interval);
+                    return;
+                }
+                
+                // Update progress bar
+                const progress = ((currentStep + 1) / totalSteps) * 100;
+                progressBar.style.width = `${progress}%`;
+                
+                // Update loading text
+                loadingText.textContent = steps[currentStep];
+                
+                // Update step indicators
+                document.getElementById(`step${currentStep + 1}`).classList.remove('active');
+                document.getElementById(`step${currentStep + 1}`).classList.add('completed');
+                
+                if (currentStep + 1 < totalSteps) {
+                    document.getElementById(`step${currentStep + 2}`).classList.add('active');
+                }
+                
+                currentStep++;
+            }, 800);
+        }
+        
+        function displayResults(data) {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.style.display = 'block';
+            
+            // Clear previous results
+            resultsDiv.innerHTML = '';
+            resultsDiv.className = '';
+            
+            // Set overall risk class
+            let riskClass, riskTitle, riskIcon;
+            if (data.is_fake === 'high') {
+                riskClass = 'risk-high';
+                riskTitle = '⚠️ High Risk: Likely Fake Job';
+                riskIcon = '<i class="fas fa-exclamation-triangle"></i>';
+            } else if (data.is_fake === 'medium') {
+                riskClass = 'risk-medium';
+                riskTitle = '⚠️ Medium Risk: Suspicious Indicators';
+                riskIcon = '<i class="fas fa-exclamation-circle"></i>';
+            } else {
+                riskClass = 'risk-low';
+                riskTitle = '✓ Low Risk: Likely Genuine Job';
+                riskIcon = '<i class="fas fa-check-circle"></i>';
+            }
+            
+            resultsDiv.classList.add(riskClass);
+            
+            // Create result header
+            resultsDiv.innerHTML = `
+                <div class="result-header">
+                    <div class="result-icon">${riskIcon}</div>
+                    <h2 class="result-title">${riskTitle}</h2>
+                </div>
+                
+                <div class="confidence-meter">
+                    <div class="confidence-bar ${data.is_fake === 'high' ? 'confidence-high' : 
+                                              data.is_fake === 'medium' ? 'confidence-medium' : 'confidence-low'}" 
+                         style="width: ${data.confidence}%"></div>
+                </div>
+                <p>Confidence: <strong>${data.confidence}%</strong></p>
+            `;
+            
+            // Add ML model info if available
+            if (data.model_info) {
+                resultsDiv.innerHTML += `
+                    <div class="ml-model-info">
+                        <div class="toggle-details collapsed" onclick="toggleDetails(this)">
+                            <span>Model Information</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="details-content">
+                            <p><strong>Model:</strong> ${data.model_info.name}</p>
+                            <p><strong>Version:</strong> ${data.model_info.version}</p>
+                            <p><strong>Accuracy:</strong> ${data.model_info.accuracy}</p>
+                            <p><strong>Training Data:</strong> ${data.model_info.training_data}</p>
+                            <p><strong>Top Features:</strong> ${data.model_info.top_features.join(', ')}</p>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Group features by category
+            const featuresByCategory = {};
+            data.features.forEach(feature => {
+                if (!featuresByCategory[feature.category]) {
+                    featuresByCategory[feature.category] = [];
+                }
+                featuresByCategory[feature.category].push(feature);
+            });
+            
+            // Add features by category
+            let featuresHtml = '<div class="feature-list">';
+            
+            for (const [category, features] of Object.entries(featuresByCategory)) {
+                featuresHtml += `
+                    <div class="feature-category">
+                        <div class="category-title">${category}</div>
+                `;
+                
+                features.forEach(feature => {
+                    let iconClass, icon;
+                    if (feature.risk === 'high') {
+                        iconClass = 'icon-danger';
+                        icon = '<i class="fas fa-times"></i>';
+                    } else if (feature.risk === 'medium') {
+                        iconClass = 'icon-warning';
+                        icon = '<i class="fas fa-exclamation"></i>';
+                    } else {
+                        iconClass = 'icon-success';
+                        icon = '<i class="fas fa-check"></i>';
+                    }
+                    
+                    let riskTagClass, riskTagText;
+                    if (feature.risk === 'high') {
+                        riskTagClass = 'risk-high-tag';
+                        riskTagText = 'High Risk';
+                    } else if (feature.risk === 'medium') {
+                        riskTagClass = 'risk-medium-tag';
+                        riskTagText = 'Medium Risk';
+                    } else {
+                        riskTagClass = 'risk-low-tag';
+                        riskTagText = 'Low Risk';
+                    }
+                    
+                    featuresHtml += `
+                        <div class="feature">
+                            <div class="feature-icon ${iconClass}">${icon}</div>
+                            <div class="feature-content">
+                                <div class="feature-name">
+                                    ${feature.name}
+                                    <span class="risk-tag ${riskTagClass}">${riskTagText}</span>
+                                </div>
+                                <div class="feature-desc">${feature.value}</div>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                featuresHtml += '</div>';
+            }
+            
+            featuresHtml += '</div>';
+            resultsDiv.innerHTML += featuresHtml;
+            
+            // Add advice section
+            let adviceHtml = '<div class="advice-section">';
+            
+            if (data.is_fake === 'high') {
+                adviceHtml += `
+                    <div class="advice-title text-danger">
+                        <i class="fas fa-exclamation-triangle"></i> Strong Warning
+                    </div>
+                    <p>This job posting shows multiple strong indicators of being fraudulent. We strongly recommend:</p>
+                    <ul class="advice-list">
+                        <li><strong>Do not respond</strong> to any requests for personal or financial information</li>
+                        <li><strong>Verify the company</strong> through official channels (website, LinkedIn, etc.)</li>
+                        <li>Search for <strong>reviews or scam reports</strong> about this job posting</li>
+                        <li>Be extremely cautious of any <strong>requests for payment</strong> or upfront fees</li>
+                        <li>Check if the email domain matches the company's official domain</li>
+                        <li>Look for inconsistencies in the job description and requirements</li>
+                    </ul>
+                    <p>If you suspect this is a scam, consider reporting it to the appropriate authorities.</p>
+                `;
+            } else if (data.is_fake === 'medium') {
+                adviceHtml += `
+                    <div class="advice-title text-warning">
+                        <i class="fas fa-exclamation-circle"></i> Caution Advised
+                    </div>
+                    <p>This job shows several suspicious characteristics. We recommend:</p>
+                    <ul class="advice-list">
+                        <li><strong>Research the company</strong> thoroughly before proceeding</li>
+                        <li>Verify the job posting on the <strong>company's official careers page</strong></li>
+                        <li>Check the <strong>recruiter's profile</strong> on LinkedIn</li>
+                        <li>Be cautious of any <strong>unusual requests</strong> or processes</li>
+                        <li>Look for <strong>red flags</strong> like poor grammar, vague details, or high-pressure tactics</li>
+                        <li>Trust your instincts - if something feels off, it probably is</li>
+                    </ul>
+                `;
+            } else {
+                adviceHtml += `
+                    <div class="advice-title text-success">
+                        <i class="fas fa-check-circle"></i> Safety Tips
+                    </div>
+                    <p>While this job appears legitimate, it's always good practice to:</p>
+                    <ul class="advice-list">
+                        <li>Verify the company through <strong>official sources</strong></li>
+                        <li>Ensure the <strong>recruiter is legitimate</strong></li>
+                        <li>Be cautious with <strong>personal information</strong> during the application process</li>
+                        <li>Research the company's <strong>reputation and reviews</strong></li>
+                        <li>Understand the <strong>hiring process</strong> before proceeding</li>
+                    </ul>
+                `;
+            }
+            
+            adviceHtml += '</div>';
+            resultsDiv.innerHTML += adviceHtml;
+            
+            // Add detailed analysis toggle if available
+            if (data.detailed_analysis) {
+                resultsDiv.innerHTML += `
+                    <div class="ml-model-info" style="margin-top: 20px;">
+                        <div class="toggle-details collapsed" onclick="toggleDetails(this)">
+                            <span>Detailed Technical Analysis</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="details-content">
+                            <pre>${JSON.stringify(data.detailed_analysis, null, 2)}</pre>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+        
+        function toggleDetails(element) {
+            element.classList.toggle('collapsed');
+            element.classList.toggle('expanded');
+            
+            const icon = element.querySelector('i');
+            const content = element.parentElement.querySelector('.details-content');
+            content.classList.toggle('show');
+        }
+        
+        // Enhanced client-side validation
+        function performQuickCheck() {
+            const description = document.getElementById('description').value.toLowerCase();
+            const salary = document.getElementById('salary').value.toLowerCase();
+            const contact = document.getElementById('contact').value.toLowerCase();
+            
+            let warnings = [];
+            
+            // Check for common fake job phrases
+            const fakePhrases = [
+                'work from home', 'no experience needed', 'earn money fast',
+                'immediate start', 'send your bank details', 'pay a small fee',
+                'money transfer', 'western union', 'cashier\'s check',
+                'admin assistant', 'data entry clerk', 'mystery shopper',
+                'get rich quick', 'make money online', 'no interview needed',
+                'guaranteed income', 'easy money', 'financial freedom',
+                'unlimited earning potential', 'be your own boss'
+            ];
+            
+            fakePhrases.forEach(phrase => {
+                if (description.includes(phrase)) {
+                    warnings.push({
+                        type: 'suspicious_phrase',
+                        message: `Contains suspicious phrase: "${phrase}"`,
+                        risk: 'high'
+                    });
+                }
+            });
+            
+            // Check salary for unrealistic amounts
+            if (salary) {
+                const salaryNumbers = salary.match(/\d{3,}/g);
+                if (salaryNumbers) {
+                    const maxSalary = Math.max(...salaryNumbers.map(Number));
+                    if (maxSalary > 250000) {
+                        warnings.push({
+                            type: 'unrealistic_salary',
+                            message: `Unusually high salary: $${maxSalary.toLocaleString()}`,
+                            risk: 'high'
+                        });
+                    } else if (maxSalary < 15000) {
+                        warnings.push({
+                            type: 'low_salary',
+                            message: `Very low salary: $${maxSalary.toLocaleString()}`,
+                            risk: 'medium'
+                        });
+                    }
+                }
+            }
+            
+            // Check contact information
+            if (contact) {
+                // Check for free email domains
+                const freeEmailDomains = [
+                    'gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com',
+                    'protonmail.com', 'aol.com', 'icloud.com'
+                ];
+                
+                const emailMatch = contact.match(/@([a-zA-Z0-9.-]+)/);
+                if (emailMatch && freeEmailDomains.includes(emailMatch[1].toLowerCase())) {
+                    warnings.push({
+                        type: 'free_email_domain',
+                        message: `Uses free email domain: ${emailMatch[1]}`,
+                        risk: 'medium'
+                    });
+                }
+                
+                // Check for phone numbers from suspicious area codes
+                const phoneMatch = contact.match(/(\d{3})[\s-]?\d{3}[\s-]?\d{4}/);
+                if (phoneMatch) {
+                    const suspiciousAreaCodes = [
+                        '809', '829', '849', // Dominican Republic
+                        '876', // Jamaicaa
+                        '758', // St. Lucia
+                        '868', // Trinidad and Tobago
+                        '284', // British Virgin Islands
+                        '473'  // Grenada
+                    ];
+                    
+                    if (suspiciousAreaCodes.includes(phoneMatch[1])) {
+                        warnings.push({
+                            type: 'suspicious_area_code',
+                            message: `Suspicious phone area code: ${phoneMatch[1]}`,
+                            risk: 'high'
+                        });
+                    }
+                }
+            }
+            
+            return warnings;
+        }
+    </script>
+</body>
+</html>
